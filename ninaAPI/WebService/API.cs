@@ -47,10 +47,6 @@ namespace ninaAPI.WebService
             var serializer = SerializerFactory.GetSerializer();
 
             Server = new SimpleWServer(IPAddress.Any, Port);
-            Server.ConfigureTelemetry(options => {
-                options.Enabled = Settings.Default.EnableTelemetry;
-                options.RecordException = Settings.Default.EnableTelemetry;
-            });
             if (Settings.Default.UseAccessControlHeader)
             {
                 Server.UseCorsModule(options =>
