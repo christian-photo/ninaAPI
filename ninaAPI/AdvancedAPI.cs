@@ -180,7 +180,11 @@ namespace ninaAPI
                 CoreUtil.SaveSettings(Settings.Default);
             }
 
-            SimpleW.Observability.Log.SetSink((entry) => Logger.Info(entry.Message, entry.Source));
+            SimpleW.Observability.Log.SetSink((entry) => {
+                if (Settings.Default.EnableTelemetry || entry.Exception != null) {
+                    Logger.Info(entry.Message, entry.Source);
+                }
+            });
 
             PluginSettings = new PluginOptionsAccessor(profile, Guid.Parse(this.Identifier));
             profile.ProfileChanged += ProfileChanged;
@@ -350,24 +354,9 @@ namespace ninaAPI
             get => Settings.Default.EnableTelemetry;
             set
             {
-                Settings.Default.EnableTelemetry = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                if (Server?.Server != null)
-                {
-                    if (value)
-                    {
-                        Server.Server.ConfigureTelemetry(options => {
-                            options.Enabled = true;
-                            options.RecordException = true;
-                        });
-                    }
-                    else
-                    {
-                        Server.Server.ConfigureTelemetry(options => {
-                            options.Enabled = false;
-                            options.RecordException = false;
-                        });
-                    }
+                if (value != Settings.Default.EnableTelemetry) {
+                    Settings.Default.EnableTelemetry = value;
+                    CoreUtil.SaveSettings(Settings.Default);
                 }
             }
         }
